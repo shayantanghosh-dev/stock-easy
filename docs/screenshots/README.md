@@ -35,4 +35,4 @@ Output lands here in `docs/screenshots/` as `@2x` PNGs.
 
 > Customize the route list, viewports, and credentials at the top of
 > [`apps/web/scripts/capture-screenshots.mjs`](../../apps/web/scripts/capture-screenshots.mjs).
-> Demo logins (seed): `owner.apollo@stockeasy.test`, `admin@stockeasy.app`, password `StockEasy123!`.
+> Use uniquely configured local seed identities with a unique `SEED_PASSWORD` in a disposable database. Never embed credentials in screenshots or public documentation.
