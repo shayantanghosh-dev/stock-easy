@@ -4,7 +4,7 @@
 
 **A FEFO-driven, multi-tenant pharmacy inventory & billing platform — with analytics and a GenAI assistant.**
 
-[![CI](https://github.com/your-org/stock-easy/actions/workflows/ci.yml/badge.svg)](./.github/workflows/ci.yml)
+[![CI](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml)
 &nbsp;Next.js&nbsp;15 · React&nbsp;19 · Express · TypeScript · PostgreSQL · Prisma
 
 </div>
