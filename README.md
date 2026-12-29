@@ -1,6 +1,8 @@
 <div align="center">
 
-# 💊 Stock Easy
+# 💊 Stock Easy 
+
+**[Live Demo](https://stock-easy-gamma.vercel.app/)**
 
 **A FEFO-driven, multi-tenant pharmacy inventory & billing platform — with analytics and a GenAI assistant.**
 
