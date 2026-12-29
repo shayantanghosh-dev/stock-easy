@@ -1,23 +1,23 @@
-<div align="center">
+<h1 align="center">Stock Easy</h1>
+<p align="center"><b>Expiry-aware pharmacy inventory, billing and analytics · Multi-tenant SaaS architecture</b><br/>Track batch expiries, preview FEFO billing, analyze sales and manage pharmacy operations within a tenant-scoped workspace.</p>
+<p align="center">
+  <a href="https://stock-easy-gamma.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live demo"/></a>
+  <a href="https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml"><img src="https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"/></a>
+  <a href="https://nextjs.org/docs"><img src="https://img.shields.io/badge/Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15"/></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19"/></a>
+  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" alt="Express"/></a>
+  <a href="https://www.typescriptlang.org/docs/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/></a>
+  <a href="https://www.postgresql.org/docs/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"/></a>
+  <a href="https://www.prisma.io/docs/"><img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma"/></a>
+</p>
 
-# Stock Easy 
-
-**[Live Demo](https://stock-easy-gamma.vercel.app/)**
-
-**Expiry-aware pharmacy inventory, billing and analytics · Multi-tenant SaaS architecture**
-
-[![CI](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml)
-&nbsp;Next.js&nbsp;15 · React&nbsp;19 · Express · TypeScript · PostgreSQL · Prisma
-
-</div>
-
-![Live Stock Easy dashboard with synthetic revenue and FEFO stock alerts](docs/screenshots/dashboard.jpg)
+[![Live Stock Easy dashboard with synthetic revenue and FEFO stock alerts](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg)
 
 ## Overview
 
 Stock Easy demonstrates a multi-tenant pharmacy operations platform addressing batch expiry, inconsistent stock counts and billing reconciliation. Instead of treating inventory as a single number, it models batches and their expiry dates, reconciles movements with invoices and computes financial totals on the server.
 
-**[Try the sample pharmacy](https://stock-easy-gamma.vercel.app/)** · [Architecture](#architecture-at-a-glance) · [Local setup](#quickstart-local) · [Deployment](#deployment) · [Documentation](#documentation)
+**[Try the sample pharmacy](https://stock-easy-gamma.vercel.app/)** · [Screenshots](#live-screens) · [Architecture](#architecture-at-a-glance) · [Local setup](#quickstart-local) · [Testing](#quality-and-ci) · [Deployment](#deployment) · [Documentation](#documentation)
 
 ### Explore the hosted demo
 
@@ -34,18 +34,18 @@ Screenshots captured from the live read-only sample pharmacy on 29 December 2026
 ## Highlights
 
 
-| | |
+| Capability | Engineering detail |
 |---|---|
-| 🔁 **FEFO billing** | Each POS sale decrements stock from the nearest-expiry batch first, transactionally (advisory lock + `SELECT … FOR UPDATE`), with returns/voids restoring exact batches via a stock-movement ledger. |
-| 🏢 **Multi-tenant** | Every pharmacy is a tenant (`shops` row). `shop_id` scopes every query; PostgreSQL **Row-Level Security** is available as defense-in-depth. Client-supplied `shop_id` is never trusted. |
-| 🔐 **RBAC** | Three roles — `central_admin` (license verification + platform oversight), `shop_owner`, `shop_staff` — enforced from the JWT through middleware. |
-| 📊 **Analytics** | Revenue, top medicines, expiring-soon, dead-stock, low-stock, inventory valuation — an executive dashboard + a dedicated analytics view. |
-| 🤖 **GenAI assistant** | Natural-language questions answered via **tool-calling over a fixed set of safe, read-only analytics reports** — never raw LLM SQL. |
-| 💳 **Subscriptions** | Plan tiers + entitlement model with an admin plan manager. |
-| 💰 **Money contract** | All money is `Decimal`, ROUND_HALF_UP @2dp, GST tax-exclusive, serialized as 2dp strings — never floats. |
-| ♿ **Responsive UI** | Responsive (sidebar ⇄ drawer + bottom tab bar), table↔card transforms, designed loading/empty/error states, WCAG-AA-minded. Historical Lighthouse report for production `/login`: Perf 94 · A11y 95 · Best-Practices 96 · SEO 100; not a current re-test. |
+| **FEFO billing** | Each POS sale decrements stock from the nearest-expiry batch first, transactionally (advisory lock + `SELECT … FOR UPDATE`), with returns/voids restoring exact batches via a stock-movement ledger. |
+| **Multi-tenant** | Every pharmacy is a tenant (`shops` row). `shop_id` scopes every query; PostgreSQL **Row-Level Security** is available as defense-in-depth. Client-supplied `shop_id` is never trusted. |
+| **RBAC** | Three roles — `central_admin` (license verification + platform oversight), `shop_owner`, `shop_staff` — enforced from the JWT through middleware. |
+| **Analytics** | Revenue, top medicines, expiring-soon, dead-stock, low-stock, inventory valuation — an executive dashboard + a dedicated analytics view. |
+| **GenAI assistant** | Natural-language questions answered via **tool-calling over a fixed set of safe, read-only analytics reports** — never raw LLM SQL. |
+| **Subscriptions** | Plan tiers + entitlement model with an admin plan manager. |
+| **Money contract** | All money is `Decimal`, ROUND_HALF_UP @2dp, GST tax-exclusive, serialized as 2dp strings — never floats. |
+| **Responsive UI** | Responsive (sidebar-to-drawer layout + bottom tab bar), table-to-card transforms, designed loading/empty/error states, WCAG-AA-minded. Historical Lighthouse report for production `/login`: Perf 94 · A11y 95 · Best-Practices 96 · SEO 100; not a current re-test. |
 
-📸 **Screenshots:** see [`docs/screenshots/`](docs/screenshots/) · 🎨 **Design system:** [`apps/web/DESIGN_SYSTEM.md`](apps/web/DESIGN_SYSTEM.md)
+**Screenshots:** see [`docs/screenshots/`](docs/screenshots/) · **Design system:** [`apps/web/DESIGN_SYSTEM.md`](apps/web/DESIGN_SYSTEM.md)
 
 ---
 
@@ -149,21 +149,17 @@ Open [Stock Easy](https://stock-easy-gamma.vercel.app/) and choose **Explore sam
 
 Seed only a fresh disposable development database. Configure a unique local seed password using the `SEED_PASSWORD` environment variable; never reuse a development credential in an internet-accessible deployment. Full self-hosted testing supports central administrator, pharmacy owner and pharmacy staff accounts. The hosted portfolio uses a separate synthetic read-only identity and rejects the default seed credential.
 
----|---|
-| Central admin | `admin@stockeasy.app` |
-| Pharmacy owner | `owner.apollo@stockeasy.test` (8 shops: apollo, citymeds, greenleaf, healthfirst, janata, medplus, sunrise, wellness) |
-| Pharmacy staff | `staff1.apollo@stockeasy.test` |
 
 ---
 
-## 🧰 Common scripts
+## Common scripts
 
 **`apps/api`** — `npm run dev` · `build` · `start` · `typecheck` · `prisma:generate` · `db:migrate` · `db:seed` · `db:reset` · `seed:verify` · `test` / `test:ci`
 **`apps/web`** — `npm run dev` · `build` · `start` · `typecheck` · `lint`
 
 ---
 
-## ✅ Quality & CI
+## Quality and CI
 
 Every PR + push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 
