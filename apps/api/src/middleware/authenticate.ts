@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
-import { UnauthorizedError } from '../utils/AppError';
+import { DEMO_SHOP_ID, DEMO_USER_ID } from '../modules/auth/portfolio-demo';
+import { ForbiddenError, UnauthorizedError } from '../utils/AppError';
 import { verifyAccessToken } from '../utils/jwt';
 
 /**
@@ -19,5 +20,11 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
     throw new UnauthorizedError('Invalid or expired access token');
   }
 
+  // Demo estimates and GETs are real; all persistent mutations and cost-bearing AI
+  // calls are denied regardless of frontend controls or the client's payload.
+  if ((req.auth.userId === DEMO_USER_ID || req.auth.shopId === DEMO_SHOP_ID) &&
+      !['GET','HEAD','OPTIONS'].includes(req.method)) {
+    throw new ForbiddenError('The sample workspace is read-only. No stock, billing, settings or AI changes are recorded.');
+  }
   next();
 }

@@ -1,8 +1,10 @@
+import { env } from '../../config/env';
+import { DEMO_USER_ID, ensurePortfolioDemo } from './portfolio-demo';
 import { randomUUID } from 'node:crypto';
 import { ShopStatus, SubscriptionStatus, User, UserRole } from '@prisma/client';
 import { prisma } from '../../lib/prisma';
 import { TRIAL_DAYS } from '../../config/constants';
-import { ConflictError, NotFoundError, UnauthorizedError } from '../../utils/AppError';
+import { ConflictError, NotFoundError, UnauthorizedError, ForbiddenError } from '../../utils/AppError';
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from '../../utils/password';
 import { maskShop } from '../../utils/kyc';
 import { generateRefreshToken, hashToken, signAccessToken } from '../../utils/jwt';
@@ -42,6 +44,7 @@ class AuthService {
 
   /** Registers an owner + their (pending) shop atomically, then auto-logs in. */
   async register(input: RegisterInput, meta?: RequestMeta): Promise<LoginResult> {
+    if (env.PORTFOLIO_DEMO_ENABLED === 'true') throw new ForbiddenError('This hosted portfolio does not collect pharmacy KYC. Explore the sample workspace instead.');
     const email = input.owner.email.toLowerCase();
     if (await userRepository.existsByEmail(email)) {
       throw new ConflictError('An account with this email already exists');
@@ -82,9 +85,19 @@ class AuthService {
     // Always run a bcrypt comparison (against a dummy hash when the user is
     // missing) so the response time never reveals whether the email exists.
     const passwordOk = await verifyPassword(input.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
-    if (!user || !user.isActive || !passwordOk) {
+    if (!user || user.id === DEMO_USER_ID || !user.isActive || !passwordOk ||
+        (env.PORTFOLIO_DEMO_ENABLED === 'true' && input.password === 'StockEasy123!')) {
       throw new UnauthorizedError('Invalid credentials');
     }
+    const { tokens } = await this.issueTokens(user, meta);
+    return { user: toSafeUser(user), tokens };
+  }
+
+  async demo(meta?: RequestMeta): Promise<LoginResult> {
+    if (env.PORTFOLIO_DEMO_ENABLED !== 'true') throw new NotFoundError('Sample workspace is not enabled');
+    const user = await ensurePortfolioDemo();
+    // Keep the shared synthetic user's token table bounded on free hosting.
+    await prisma.refreshToken.deleteMany({where:{userId:user.id, OR:[{revokedAt:{not:null}},{expiresAt:{lt:new Date()}}]}});
     const { tokens } = await this.issueTokens(user, meta);
     return { user: toSafeUser(user), tokens };
   }

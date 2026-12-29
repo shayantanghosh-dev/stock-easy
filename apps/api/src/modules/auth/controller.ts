@@ -35,6 +35,12 @@ class AuthController {
     sendCreated(res, { user: result.user, accessToken: result.tokens.accessToken });
   };
 
+  demo = async (req: Request, res: Response): Promise<void> => {
+    const result = await authService.demo(requestMeta(req));
+    setRefreshCookie(res, result.tokens.refreshToken);
+    sendSuccess(res, { user: result.user, accessToken: result.tokens.accessToken });
+  };
+
   login = async (req: Request, res: Response): Promise<void> => {
     const result = await authService.login(req.body as LoginInput, requestMeta(req));
     setRefreshCookie(res, result.tokens.refreshToken);

@@ -102,8 +102,12 @@ npm install
 npm run dev                          # → http://localhost:3000
 ```
 
-### 🔑 Demo credentials (seeded)
-All seeded accounts share the password **`StockEasy123!`**.
+### Hosted recruiter demo
+Open [Stock Easy](https://stock-easy-gamma.vercel.app/) and choose **Explore sample pharmacy**. This read-only, synthetic tenant lets visitors inspect inventory, batch expiries, analytics, invoices and FEFO cart estimates without registration or KYC. The API denies persistent mutations and cost-bearing AI requests for the sample identity. Free hosting can cold-start. Use local deployment for full checkout, KYC and admin workflows; never enter real patient or pharmacy documents in the hosted demo.
+
+### Local-only seeded credentials
+Do not use these passwords on any internet-accessible deployment. Hosted portfolio mode refuses the default seed password and disables KYC registration.
+For disposable local development databases only, seeded accounts share the password **`StockEasy123!`**.
 
 | Role | Email |
 |---|---|
@@ -134,6 +138,8 @@ API integration suite is green. Hardening details: **[`PRODUCTION_READINESS.md`]
 ---
 
 ## 🌐 Deployment
+
+Enable the recruiter workspace with `PORTFOLIO_DEMO_ENABLED=true` on the API and `NEXT_PUBLIC_PORTFOLIO_DEMO=true` on the web build. Normal self-hosted operation leaves both flags disabled.
 
 Designed to deploy as three pieces — **Next.js web**, **Node/Express API**, **managed PostgreSQL** —
 with no architecture changes. Step-by-step (Vercel + Render/Railway/Fly + Neon/Supabase/RDS), env setup,

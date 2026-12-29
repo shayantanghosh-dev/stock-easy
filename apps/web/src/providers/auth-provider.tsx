@@ -22,6 +22,7 @@ export interface AuthContextValue {
   status: AuthStatus;
   isAuthenticated: boolean;
   hasRole: (...roles: UserRole[]) => boolean;
+  demo: () => Promise<MeProfile>;
   login: (payload: LoginPayload) => Promise<MeProfile>;
   register: (payload: RegisterPayload) => Promise<MeProfile>;
   logout: () => Promise<void>;
@@ -96,6 +97,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loadProfile],
   );
 
+  const demo = useCallback(async () => {
+    const result = await authService.demo();
+    queryClient.clear();
+    tokenStore.set(result.accessToken);
+    const profile = await loadProfile();
+    return profile ?? (result.user as unknown as MeProfile);
+  }, [loadProfile, queryClient]);
+
   const register = useCallback(
     async (payload: RegisterPayload) => {
       const result = await authService.register(payload);
@@ -128,11 +137,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: status === "authenticated",
       hasRole,
       login,
+      demo,
       register,
       logout,
       refetchProfile: loadProfile,
     }),
-    [user, status, hasRole, login, register, logout, loadProfile],
+    [user, status, hasRole, login, demo, register, logout, loadProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

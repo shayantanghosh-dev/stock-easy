@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
 import { Clock, CreditCard, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
@@ -12,6 +14,7 @@ import { useMySubscription, usePlans, useSubscribe } from "./hooks";
 import { PlanCard } from "./plan-card";
 
 export function SubscriptionView() {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const subscription = useMySubscription();
   const plans = usePlans();
   const subscribe = useSubscribe();
@@ -109,10 +112,10 @@ export function SubscriptionView() {
                 plan={plan}
                 isCurrent={plan.id === currentPlanId}
                 highlight={idx === 1 && plan.id !== currentPlanId}
-                ctaLabel={ctaFor(Number(plan.price))}
+                ctaLabel={readOnly ? "Demo — no purchase" : ctaFor(Number(plan.price))}
                 loading={subscribe.isPending && subscribe.variables === plan.id}
-                disabled={subscribe.isPending}
-                onSelect={() => subscribe.mutate(plan.id)}
+                disabled={readOnly || subscribe.isPending}
+                onSelect={() => { if (!readOnly) subscribe.mutate(plan.id); }}
               />
             ))}
           </div>

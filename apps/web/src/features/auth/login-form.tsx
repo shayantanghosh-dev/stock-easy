@@ -1,5 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { errorMessage } from "@/services/api";
+import { toast } from "@/components/ui/toaster";
+import { portfolioEnabled } from "./portfolio";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -13,6 +18,15 @@ import { useLoginSubmit } from "./hooks";
 
 export function LoginForm() {
   const { onSubmit, submitting } = useLoginSubmit();
+  const { demo } = useAuth();
+  const router = useRouter();
+  const [openingDemo, setOpeningDemo] = useState(false);
+  async function openDemo() {
+    setOpeningDemo(true);
+    try { await demo(); router.replace("/dashboard"); }
+    catch (error) { toast.error(errorMessage(error, "Unable to open the sample workspace")); }
+    finally { setOpeningDemo(false); }
+  }
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
@@ -58,17 +72,24 @@ export function LoginForm() {
         </div>
       </FormField>
 
-      <Button type="submit" className="w-full" loading={submitting}>
+      <Button type="submit" className="w-full" loading={submitting} disabled={openingDemo}>
         <LogIn className="h-4 w-4" />
         Sign in
       </Button>
 
-      <p className="text-center font-body-sm text-body-sm text-on-surface-variant">
+      {portfolioEnabled ? (
+        <div className="space-y-3 border-t border-outline-variant pt-5">
+          <Button type="button" variant="outline" className="w-full" onClick={openDemo} loading={openingDemo} disabled={submitting}>
+            Explore sample pharmacy →
+          </Button>
+          <p className="text-center text-body-sm text-on-surface-variant">No credentials or KYC required. Browse synthetic inventory, analytics, invoices and FEFO cart estimates. Demo data is read-only; no real sales or AI calls.</p>
+        </div>
+      ) : <p className="text-center font-body-sm text-body-sm text-on-surface-variant">
         New to Stock Easy?{" "}
         <Link href="/register" className="font-semibold text-primary hover:underline">
           Register your pharmacy
         </Link>
-      </p>
+      </p>}
     </form>
   );
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
+
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MoreHorizontal, Pencil, Pill, Plus, Search, Trash2 } from "lucide-react";
@@ -22,6 +25,7 @@ import { useDeleteMedicine, useMedicines } from "./hooks";
 import { MedicineFormDialog } from "./medicine-form-dialog";
 
 export function MedicinesView() {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const router = useRouter();
   const urlSearch = useSearchParams().get("search") ?? "";
   const { setPage, search, setSearch, params } = useListParams({ search: urlSearch });
@@ -104,11 +108,11 @@ export function MedicinesView() {
               <DropdownMenuItem onClick={() => router.push(`/medicines/${m.id}`)}>
                 View details
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => openEdit(m)}>
+              <DropdownMenuItem disabled={readOnly} onClick={() => openEdit(m)}>
                 <Pencil className="h-4 w-4" />
                 Edit
               </DropdownMenuItem>
-              <DropdownMenuItem destructive onClick={() => setDeleting(m)}>
+              <DropdownMenuItem disabled={readOnly} destructive onClick={() => setDeleting(m)}>
                 <Trash2 className="h-4 w-4" />
                 Delete
               </DropdownMenuItem>
@@ -125,7 +129,7 @@ export function MedicinesView() {
         title="Medicines"
         description="Your pharmacy's medicine catalog."
         actions={
-          <Button onClick={openCreate}>
+          <Button disabled={readOnly} onClick={openCreate}>
             <Plus className="h-4 w-4" />
             Add medicine
           </Button>
@@ -162,7 +166,7 @@ export function MedicinesView() {
             }
             action={
               !search ? (
-                <Button onClick={openCreate}>
+                <Button disabled={readOnly} onClick={openCreate}>
                   <Plus className="h-4 w-4" />
                   Add medicine
                 </Button>

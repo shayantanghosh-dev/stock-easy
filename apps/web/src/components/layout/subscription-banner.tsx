@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, Clock, Info, ShieldAlert } from "lucide-react";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
 import { useAuth } from "@/hooks/use-auth";
 import { daysUntil } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,10 @@ export function SubscriptionBanner() {
   const shop = user?.shop;
   if (!user || user.role === "central_admin" || !shop) return null;
 
+  if (isPortfolioGuest(user)) return <div className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-high px-4 py-3 text-on-surface">
+    <Info className="mt-0.5 h-5 w-5 shrink-0" />
+    <p className="text-body-sm"><strong>Sample pharmacy · Read-only portfolio demo.</strong> Explore synthetic stock, bills, reports and cart estimates. No real data, sales, account changes or paid AI calls.</p>
+  </div>;
   const banner = resolveBanner(shop);
   if (!banner) return null;
   const Icon = banner.icon;

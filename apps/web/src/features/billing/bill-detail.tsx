@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
 import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/lib/money";
 import { formatDateTime, formatMonthYear, humanizeEnum } from "@/lib/format";
@@ -59,8 +60,8 @@ export function BillDetail({ id }: { id: string }) {
 
   const items = bill.items ?? [];
   const returnable = items.reduce((acc, i) => acc + (i.quantity - i.returnedQuantity), 0);
-  const canReturn = bill.status !== "voided" && returnable > 0;
-  const canVoid = bill.status === "completed" && hasRole("shop_owner");
+  const canReturn = !isPortfolioGuest(user) && bill.status !== "voided" && returnable > 0;
+  const canVoid = !isPortfolioGuest(user) && bill.status === "completed" && hasRole("shop_owner");
   const returns = bill.returns ?? [];
 
   return (

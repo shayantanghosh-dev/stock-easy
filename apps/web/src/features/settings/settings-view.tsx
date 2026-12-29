@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, ShieldCheck, UserPlus } from "lucide-react";
@@ -24,11 +26,17 @@ import {
 } from "./validators";
 
 export function SettingsView() {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const { data: shop, isLoading, isError, error, refetch } = useMyShop();
 
   if (isLoading) return <PageLoader />;
   if (isError || !shop) return <ErrorState error={error} onRetry={() => refetch()} />;
 
+  if (readOnly) return <div className="space-y-6">
+    <PageHeader title="Shop Settings" description="Synthetic sample pharmacy" />
+    <Card><CardHeader><CardTitle>{shop.name}</CardTitle><CardDescription>Verification, account and staff settings are not editable in the hosted sample workspace.</CardDescription></CardHeader>
+    <CardContent><p className="text-body-md text-on-surface-variant">No real license, Aadhaar, PAN, or pharmacy details are stored in this tenant. Full settings and verification workflows are available in the self-hosted application.</p></CardContent></Card>
+  </div>;
   return (
     <div className="space-y-6">
       <PageHeader title="Shop Settings" description="Manage your pharmacy profile, verification and staff." />

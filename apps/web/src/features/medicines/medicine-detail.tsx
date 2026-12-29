@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Boxes, CalendarClock, Layers, Pencil, Plus, Trash2 } from "lucide-react";
@@ -32,6 +35,7 @@ function SummaryTile({ icon: Icon, label, value, accent }: { icon: typeof Boxes;
 }
 
 export function MedicineDetail({ id }: { id: string }) {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const { data: medicine, isLoading, isError, error, refetch } = useMedicine(id);
   const batchesQuery = useBatches({ medicineId: id, limit: 100 });
   const batches = useMemo(() => batchesQuery.data?.data ?? [], [batchesQuery.data]);
@@ -97,10 +101,10 @@ export function MedicineDetail({ id }: { id: string }) {
       align: "right",
       cell: (b) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => setEditBatch(b)} aria-label="Edit batch">
+          <Button variant="ghost" size="icon" disabled={readOnly} onClick={() => setEditBatch(b)} aria-label="Edit batch">
             <Pencil className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setDeletingBatch(b)} aria-label="Delete batch">
+          <Button variant="ghost" size="icon" disabled={readOnly} onClick={() => setDeletingBatch(b)} aria-label="Delete batch">
             <Trash2 className="h-4 w-4 text-error" />
           </Button>
         </div>
@@ -132,11 +136,11 @@ export function MedicineDetail({ id }: { id: string }) {
           ) : null}
         </div>
         <div className="flex gap-3">
-          <Button variant="secondary" onClick={() => setEditMedicine(true)}>
+          <Button variant="secondary" disabled={readOnly} onClick={() => setEditMedicine(true)}>
             <Pencil className="h-4 w-4" />
             Edit
           </Button>
-          <Button variant="success" onClick={() => setAddBatch(true)}>
+          <Button variant="success" disabled={readOnly} onClick={() => setAddBatch(true)}>
             <Plus className="h-4 w-4" />
             Add stock
           </Button>
@@ -170,7 +174,7 @@ export function MedicineDetail({ id }: { id: string }) {
               title="No batches yet"
               description="Add a batch to bring this medicine into stock."
               action={
-                <Button variant="success" onClick={() => setAddBatch(true)}>
+                <Button variant="success" disabled={readOnly} onClick={() => setAddBatch(true)}>
                   <Plus className="h-4 w-4" />
                   Add stock
                 </Button>

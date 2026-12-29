@@ -11,6 +11,7 @@ import { createStaffSchema, loginSchema, refreshSchema, registerSchema } from '.
 const router = Router();
 
 router.post('/register', authLimiter, validate({ body: registerSchema }), asyncHandler(authController.register));
+router.post('/demo', authLimiter, asyncHandler(authController.demo));
 router.post('/login', authLimiter, validate({ body: loginSchema }), asyncHandler(authController.login));
 router.post('/refresh', authLimiter, validate({ body: refreshSchema }), asyncHandler(authController.refresh));
 router.post('/logout', asyncHandler(authController.logout));

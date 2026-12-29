@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { portfolioEnabled } from "@/features/auth/portfolio";
 import { Pill } from "lucide-react";
 import { RegisterForm } from "@/features/auth/register-form";
 
@@ -19,7 +21,11 @@ export default function RegisterPage() {
           Set up your owner account and pharmacy in under a minute.
         </p>
       </div>
-      <RegisterForm />
+      {portfolioEnabled ? <div className="space-y-4 rounded-xl border border-outline-variant p-5">
+        <h2 className="font-display text-headline-sm font-bold">Try the portfolio without KYC</h2>
+        <p className="text-body-md text-on-surface-variant">This free hosted demo does not accept Aadhaar, PAN or pharmacy license documents. Use the sample pharmacy to explore the actual product.</p>
+        <Link href="/login" className="font-semibold text-primary underline">Go to demo sign-in →</Link>
+      </div> : <RegisterForm />}
     </div>
   );
 }

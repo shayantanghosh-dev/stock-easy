@@ -10,6 +10,7 @@ import type {
 
 /** Thin, typed wrapper over the /auth endpoints. */
 export const authService = {
+  demo: () => http.post<LoginResponse>("/auth/demo"),
   login: (payload: LoginPayload) => http.post<LoginResponse>("/auth/login", payload),
   register: (payload: RegisterPayload) => http.post<LoginResponse>("/auth/register", payload),
   me: () => http.get<MeProfile>("/auth/me"),

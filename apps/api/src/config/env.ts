@@ -28,6 +28,8 @@ const envSchema = z.object({
     }),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
+  PORTFOLIO_DEMO_ENABLED: z.enum(['true', 'false']).default('false'),
+
   // GenAI assistant — Google Gemini via the official @google/genai SDK.
   // The /ai routes return a clean 503 until GEMINI_API_KEY is set.
   GEMINI_API_KEY: z.string().optional(),

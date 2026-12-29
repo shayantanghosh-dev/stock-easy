@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Mail, MoreHorizontal, Pencil, Phone, Plus, Search, Trash2 } from "lucide-react";
@@ -23,6 +26,7 @@ import { useDealers, useDeleteDealer } from "./hooks";
 import { DealerFormDialog } from "./dealer-form-dialog";
 
 export function DealersView() {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const router = useRouter();
   const { setPage, search, setSearch, params } = useListParams();
   const { data, isLoading, isError, error, refetch } = useDealers(params);
@@ -98,7 +102,7 @@ export function DealersView() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => router.push(`/dealers/${d.id}`)}>View details</DropdownMenuItem>
-              <DropdownMenuItem
+              <DropdownMenuItem disabled={readOnly}
                 onClick={() => {
                   setEditing(d);
                   setFormOpen(true);
@@ -107,7 +111,7 @@ export function DealersView() {
                 <Pencil className="h-4 w-4" />
                 Edit
               </DropdownMenuItem>
-              <DropdownMenuItem destructive onClick={() => setDeleting(d)}>
+              <DropdownMenuItem disabled={readOnly} destructive onClick={() => setDeleting(d)}>
                 <Trash2 className="h-4 w-4" />
                 Delete
               </DropdownMenuItem>
@@ -124,7 +128,7 @@ export function DealersView() {
         title="Dealers"
         description="Suppliers your pharmacy purchases stock from."
         actions={
-          <Button onClick={openCreate}>
+          <Button disabled={readOnly} onClick={openCreate}>
             <Plus className="h-4 w-4" />
             Add dealer
           </Button>
@@ -157,7 +161,7 @@ export function DealersView() {
             description={search ? "Try a different search term." : "Add your first supplier to get started."}
             action={
               !search ? (
-                <Button onClick={openCreate}>
+                <Button disabled={readOnly} onClick={openCreate}>
                   <Plus className="h-4 w-4" />
                   Add dealer
                 </Button>

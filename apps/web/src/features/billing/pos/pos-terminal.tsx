@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState } from "@/components/shared/empty-state";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
 import { useAuth } from "@/hooks/use-auth";
 import { errorMessage, generateIdempotencyKey } from "@/services/api";
 import { toast } from "@/components/ui/toaster";
@@ -24,6 +25,7 @@ const PAYMENT_METHODS = ["cash", "card", "upi"];
 export function PosTerminal() {
   const router = useRouter();
   const { user } = useAuth();
+  const demo = isPortfolioGuest(user);
   const approved = user?.shop?.status === "approved";
 
   const { items, add, setQuantity, remove, clear } = useCart();
@@ -79,9 +81,10 @@ export function PosTerminal() {
 
   const anyLoading = items.some((i) => previews[i.medicine.id]?.loading ?? true);
   const allSufficient = items.every((i) => previews[i.medicine.id]?.sufficient ?? false);
-  const canCheckout = approved && items.length > 0 && allSufficient && !anyLoading && !createSale.isPending;
+  const canCheckout = !demo && approved && items.length > 0 && allSufficient && !anyLoading && !createSale.isPending;
 
   const completeSale = async () => {
+    if (!canCheckout) return;
     const payload: CreateSalePayload = {
       customer: customerName || customerPhone ? { name: customerName || undefined, phone: customerPhone || undefined } : undefined,
       items: items.map((i) => ({ medicineId: i.medicine.id, quantity: i.quantity })),
@@ -167,11 +170,11 @@ export function PosTerminal() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="custName">Customer</Label>
-              <Input id="custName" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Optional" />
+              <Input id="custName" disabled={demo} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Optional" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="custPhone">Phone</Label>
-              <Input id="custPhone" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Optional" />
+              <Input id="custPhone" disabled={demo} value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Optional" />
             </div>
           </div>
 
@@ -232,7 +235,7 @@ export function PosTerminal() {
 
           <Button className="w-full" size="lg" onClick={completeSale} loading={createSale.isPending} disabled={!canCheckout}>
             <Receipt className="h-4 w-4" />
-            Complete sale
+            {demo ? "Read-only demo — checkout disabled" : "Complete sale"}
           </Button>
           <p className="text-center font-label-sm text-[11px] text-on-surface-variant">
             Final totals are calculated and confirmed by the server.

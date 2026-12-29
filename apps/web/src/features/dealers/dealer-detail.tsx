@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +31,7 @@ function InfoRow({ icon: Icon, label, value }: { icon: typeof Mail; label: strin
 }
 
 export function DealerDetail({ id }: { id: string }) {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const router = useRouter();
   const { data: dealer, isLoading, isError, error, refetch } = useDealer(id);
   const deleteDealer = useDeleteDealer();
@@ -60,11 +64,11 @@ export function DealerDetail({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex gap-3">
-          <Button variant="secondary" onClick={() => setEditing(true)}>
+          <Button variant="secondary" disabled={readOnly} onClick={() => setEditing(true)}>
             <Pencil className="h-4 w-4" />
             Edit
           </Button>
-          <Button variant="secondary" onClick={() => setDeleting(true)}>
+          <Button variant="secondary" disabled={readOnly} onClick={() => setDeleting(true)}>
             <Trash2 className="h-4 w-4 text-error" />
             Delete
           </Button>

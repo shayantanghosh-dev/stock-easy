@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/use-auth";
+import { isPortfolioGuest } from "@/features/auth/portfolio";
+
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownWideNarrow, Boxes, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -29,6 +32,7 @@ import { batchStatus } from "./utils";
 type Mode = "all" | "in_stock" | "expiring";
 
 export function BatchesView() {
+  const readOnly = isPortfolioGuest(useAuth().user);
   const router = useRouter();
   const initialMode = (useSearchParams().get("filter") as Mode | null) ?? "all";
   const [mode, setMode] = useState<Mode>(["all", "in_stock", "expiring"].includes(initialMode) ? initialMode : "all");
@@ -135,11 +139,11 @@ export function BatchesView() {
               <DropdownMenuItem onClick={() => router.push(`/medicines/${b.medicineId}`)}>
                 View medicine
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setEditing(b)}>
+              <DropdownMenuItem disabled={readOnly} onClick={() => setEditing(b)}>
                 <Pencil className="h-4 w-4" />
                 Edit
               </DropdownMenuItem>
-              <DropdownMenuItem destructive onClick={() => setDeleting(b)}>
+              <DropdownMenuItem disabled={readOnly} destructive onClick={() => setDeleting(b)}>
                 <Trash2 className="h-4 w-4" />
                 Delete
               </DropdownMenuItem>
@@ -156,7 +160,7 @@ export function BatchesView() {
         title="Batches"
         description="Physical stock with expiry — sold in FEFO (first-expiry-first-out) order."
         actions={
-          <Button variant="success" onClick={() => setAddOpen(true)}>
+          <Button variant="success" disabled={readOnly} onClick={() => setAddOpen(true)}>
             <Plus className="h-4 w-4" />
             Add stock
           </Button>
@@ -208,7 +212,7 @@ export function BatchesView() {
                 : "Add stock to create your first batch."
             }
             action={
-              <Button variant="success" onClick={() => setAddOpen(true)}>
+              <Button variant="success" disabled={readOnly} onClick={() => setAddOpen(true)}>
                 <Plus className="h-4 w-4" />
                 Add stock
               </Button>
