@@ -1,24 +1,38 @@
 <div align="center">
 
-# 💊 Stock Easy 
+# Stock Easy 
 
 **[Live Demo](https://stock-easy-gamma.vercel.app/)**
 
-**A FEFO-driven, multi-tenant pharmacy inventory & billing platform — with analytics and a GenAI assistant.**
+**Expiry-aware pharmacy inventory, billing and analytics · Multi-tenant SaaS architecture**
 
 [![CI](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml)
 &nbsp;Next.js&nbsp;15 · React&nbsp;19 · Express · TypeScript · PostgreSQL · Prisma
 
 </div>
 
-> Stock Easy is a B2B SaaS for independent pharmacies and chains. Its core differentiator is
-> **FEFO (First-Expiry-First-Out)** selling: every sale automatically consumes the batch closest to
-> expiry first, so stock moves before it becomes waste. It adds an analytics command-center and a
-> safe natural-language assistant on top.
+![Live Stock Easy dashboard with synthetic revenue and FEFO stock alerts](docs/screenshots/dashboard.jpg)
 
----
+## Overview
 
-## ✨ Highlights
+Stock Easy demonstrates a multi-tenant pharmacy operations platform addressing batch expiry, inconsistent stock counts and billing reconciliation. Instead of treating inventory as a single number, it models batches and their expiry dates, reconciles movements with invoices and computes financial totals on the server.
+
+**[Try the sample pharmacy](https://stock-easy-gamma.vercel.app/)** · [Architecture](#architecture-at-a-glance) · [Local setup](#quickstart-local) · [Deployment](#deployment) · [Documentation](#documentation)
+
+### Explore the hosted demo
+
+Choose **Explore sample pharmacy** on the sign-in page. View the synthetic dashboard, medicines, batches, invoices and analytics. In POS, add **Demo bandage** to the cart: the expired batch is excluded and the valid batch (#SAMPLE-4-2, December 2028 expiry) is selected, with a ₹38.00 estimate for one unit at the captured date. No inventory change or real sale occurs. Checkout, administrative writes, KYC and paid AI calls are intentionally disabled for this sample identity.
+
+### Live screens
+
+| Expiry-aware batch inventory | FEFO cart estimate |
+|---|---|
+| [![Live batch list: expired, expiring and next FEFO stock](docs/screenshots/batches.jpg)](docs/screenshots/batches.jpg) | [![Live POS cart: excludes expired stock and estimates pricing](docs/screenshots/fefo-cart.jpg)](docs/screenshots/fefo-cart.jpg) |
+
+Screenshots captured from the live read-only sample pharmacy on 29 December 2026. Amounts, products and stock are synthetic; this does not demonstrate a completed live sale.
+
+## Highlights
+
 
 | | |
 |---|---|
@@ -29,13 +43,13 @@
 | 🤖 **GenAI assistant** | Natural-language questions answered via **tool-calling over a fixed set of safe, read-only analytics reports** — never raw LLM SQL. |
 | 💳 **Subscriptions** | Plan tiers + entitlement model with an admin plan manager. |
 | 💰 **Money contract** | All money is `Decimal`, ROUND_HALF_UP @2dp, GST tax-exclusive, serialized as 2dp strings — never floats. |
-| ♿ **Production-grade UI** | Responsive (sidebar ⇄ drawer + bottom tab bar), table↔card transforms, designed loading/empty/error states, WCAG-AA-minded. Lighthouse (prod `/login`): **Perf 94 · A11y 95 · Best-Practices 96 · SEO 100**. |
+| ♿ **Responsive UI** | Responsive (sidebar ⇄ drawer + bottom tab bar), table↔card transforms, designed loading/empty/error states, WCAG-AA-minded. Historical Lighthouse report for production `/login`: Perf 94 · A11y 95 · Best-Practices 96 · SEO 100; not a current re-test. |
 
 📸 **Screenshots:** see [`docs/screenshots/`](docs/screenshots/) · 🎨 **Design system:** [`apps/web/DESIGN_SYSTEM.md`](apps/web/DESIGN_SYSTEM.md)
 
 ---
 
-## 🏗️ Architecture at a glance
+## Architecture at a glance
 
 ```mermaid
 flowchart LR
@@ -56,7 +70,33 @@ typed Axios layer + TanStack Query. Full as-built detail + diagrams: **[`docs/AR
 
 ---
 
-## 📦 Repository layout
+### Domain workflow: FEFO sale
+
+```mermaid
+flowchart TD
+    C["Build cart"] --> T["Validate tenant, role and request"]
+    T --> L["Lock eligible inventory rows"]
+    L --> E["Exclude expired / depleted batches"]
+    E --> O["Allocate earliest-expiring stock first"]
+    O --> M["Calculate Decimal totals and GST"]
+    M --> B["Persist bill and batch allocations"]
+    B --> S["Record stock movements and commit"]
+    S --> I["Return invoice"]
+    E -->|Insufficient stock| F["Reject without committing"]
+```
+
+The local/full application uses database transactions and stock-movement history so concurrent sales cannot blindly consume the same stock. Returns and voids restore original allocated batches. The hosted public flow only previews the estimate. See the [as-built architecture](docs/ARCHITECTURE.md) for implementation details and the [design system](apps/web/DESIGN_SYSTEM.md) for UI conventions.
+
+### Role and access boundaries
+
+| Role | Main workflow |
+|---|---|
+| Central administrator | Review pharmacy onboarding, tenant and plan management |
+| Shop owner | Manage their own stock, staff, invoices, analytics and settings |
+| Shop staff | Perform authorized operational workflows in their assigned pharmacy |
+| Portfolio guest | Read-only synthetic tenant; no persistent writes, KYC or paid AI |
+
+## Repository layout
 
 ```
 stock-easy/
@@ -81,7 +121,7 @@ stock-easy/
 
 ---
 
-## 🚀 Quickstart (local)
+## Quickstart (local)
 
 **Prerequisites:** Node ≥ 20, PostgreSQL ≥ 14 (16+ recommended), npm.
 
@@ -89,7 +129,7 @@ stock-easy/
 # 1) API
 cd apps/api
 cp .env.example .env                 # then edit DATABASE_URL / secrets (see docs/ENVIRONMENT.md)
-npm install
+npm ci
 npm run prisma:generate
 npm run db:migrate                   # apply migrations  (prisma migrate deploy)
 npm run db:seed                      # rich demo dataset (8 shops, 304 meds, 550 batches, 930 bills)
@@ -98,19 +138,18 @@ npm run dev                          # → http://localhost:4000  (GET /health �
 # 2) Web (second terminal)
 cd apps/web
 cp .env.example .env.local           # NEXT_PUBLIC_API_URL defaults to http://localhost:4000/api/v1
-npm install
+npm ci
 npm run dev                          # → http://localhost:3000
 ```
 
 ### Hosted recruiter demo
 Open [Stock Easy](https://stock-easy-gamma.vercel.app/) and choose **Explore sample pharmacy**. This read-only, synthetic tenant lets visitors inspect inventory, batch expiries, analytics, invoices and FEFO cart estimates without registration or KYC. The API denies persistent mutations and cost-bearing AI requests for the sample identity. Free hosting can cold-start. Use local deployment for full checkout, KYC and admin workflows; never enter real patient or pharmacy documents in the hosted demo.
 
-### Local-only seeded credentials
-Do not use these passwords on any internet-accessible deployment. Hosted portfolio mode refuses the default seed password and disables KYC registration.
-For disposable local development databases only, seeded accounts share the password **`StockEasy123!`**.
+### Local test accounts
 
-| Role | Email |
-|---|---|
+Seed only a fresh disposable development database. Configure a unique local seed password using the `SEED_PASSWORD` environment variable; never reuse a development credential in an internet-accessible deployment. Full self-hosted testing supports central administrator, pharmacy owner and pharmacy staff accounts. The hosted portfolio uses a separate synthetic read-only identity and rejects the default seed credential.
+
+---|---|
 | Central admin | `admin@stockeasy.app` |
 | Pharmacy owner | `owner.apollo@stockeasy.test` (8 shops: apollo, citymeds, greenleaf, healthfirst, janata, medplus, sunrise, wellness) |
 | Pharmacy staff | `staff1.apollo@stockeasy.test` |
@@ -132,12 +171,14 @@ Every PR + push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci
 - **API** — typecheck · build · prod-dependency audit
 - **API tests** — Vitest integration suite on a real PostgreSQL 16 (Testcontainers), with coverage
 
-Verified locally: both apps typecheck & build clean, **0 production-dependency vulnerabilities**, and the
-API integration suite is green. Hardening details: **[`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md)**.
+Historical local verification reports successful typecheck/build and integration tests; dependency advisory results change over time. Rerun CI and review advisories before release. Hardening details: **[`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md)**.
 
 ---
 
-## 🌐 Deployment
+## Deployment
+
+The hosted architecture is Vercel (web), Render (API) and PostgreSQL (database). Stock Easy is live as a portfolio demonstration, not a certified clinical, pharmacy or financial system. No real patient records or identity documents should be submitted. Temporary free-host interruptions may occur. A durable release requires managed backups, tenant-boundary review, compliance review, monitoring and real operational acceptance testing.
+
 
 Enable the recruiter workspace with `PORTFOLIO_DEMO_ENABLED=true` on the API and `NEXT_PUBLIC_PORTFOLIO_DEMO=true` on the web build. Normal self-hosted operation leaves both flags disabled.
 
@@ -147,7 +188,7 @@ migrations, rollback, and cross-site cookie configuration: **[`docs/DEPLOYMENT.m
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 | Doc | What's inside |
 |---|---|
