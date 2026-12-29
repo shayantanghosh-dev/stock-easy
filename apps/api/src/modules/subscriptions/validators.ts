@@ -6,11 +6,16 @@ export const createPlanSchema = z.object({
   billingInterval: z.enum(['month', 'year']).default('month'),
   maxUsers: z.number().int().positive().nullable().optional(),
   maxMedicines: z.number().int().positive().nullable().optional(),
-  features: z.record(z.unknown()).optional(),
+  features: z.record(z.string(), z.unknown()).optional(),
   isActive: z.boolean().optional(),
 });
 
+// Do not apply create-time defaults when updating only selected fields.
 export const updatePlanSchema = createPlanSchema
+  .extend({
+    price: createPlanSchema.shape.price.removeDefault(),
+    billingInterval: createPlanSchema.shape.billingInterval.removeDefault(),
+  })
   .partial()
   .refine((o) => Object.keys(o).length > 0, { message: 'Provide at least one field to update' });
 

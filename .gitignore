@@ -32,3 +32,6 @@ Thumbs.db
 
 # Stray dev screenshots at the repo root (curated assets live in docs/screenshots/)
 /Screenshot*.png
+
+# Local-only design exploration references
+/.stitch-reference/

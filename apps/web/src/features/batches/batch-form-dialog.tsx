@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -70,7 +71,7 @@ function BatchFormBody({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<BatchFormValues>({
+  } = useForm<z.input<typeof batchFormSchema>, unknown, BatchFormValues>({
     resolver: zodResolver(batchFormSchema),
     defaultValues: {
       batchNumber: batch?.batchNumber ?? "",

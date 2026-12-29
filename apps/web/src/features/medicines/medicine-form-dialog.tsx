@@ -2,6 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -61,7 +62,7 @@ function MedicineFormBody({ medicine, onDone }: { medicine?: Medicine | null; on
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<MedicineFormValues>({
+  } = useForm<z.input<typeof medicineFormSchema>, unknown, MedicineFormValues>({
     resolver: zodResolver(medicineFormSchema),
     defaultValues: defaultsFor(medicine),
   });

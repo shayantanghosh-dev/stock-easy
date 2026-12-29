@@ -13,7 +13,12 @@ export const createMedicineSchema = z.object({
   reorderLevel: z.number().int().min(0).max(1_000_000).default(0),
 });
 
+// Zod 4 applies defaults inside optional fields. PATCH must leave omitted fields unchanged.
 export const updateMedicineSchema = createMedicineSchema
+  .extend({
+    unit: createMedicineSchema.shape.unit.removeDefault(),
+    reorderLevel: createMedicineSchema.shape.reorderLevel.removeDefault(),
+  })
   .partial()
   .refine((o) => Object.keys(o).length > 0, { message: 'Provide at least one field to update' });
 

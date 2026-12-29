@@ -2,9 +2,9 @@
 
 > The canonical reference for Stock Easy's web UI. This documents the **implemented**
 > system (tokens in `tailwind.config.ts`, base layer in `src/app/globals.css`, and the
-> component library in `src/components/`). It supersedes the early Stitch mockup spec in
-> `.stitch-reference/`, which captured an earlier exploration and no longer matches the
-> shipping palette.
+> component library in `src/components/`). It supersedes the early Stitch mockup
+> specification, which captured an earlier exploration and is no longer part of the
+> repository or the shipping design.
 >
 > **Golden rule:** style with **semantic token names**, never raw hex or ad-hoc Tailwind
 > colors. Token names are stable; their values can be re-skinned in one file
