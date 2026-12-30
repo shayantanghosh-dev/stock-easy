@@ -13,14 +13,14 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 | Automated testing | CI runs TypeScript/build/lint and Testcontainers PostgreSQL 16 tests. New parser regression; local package directories unavailable. |
 | Secret management | Hosting variables for distinct JWT secrets, database and Gemini. Avoid real patient or KYC data in sample; seed only fresh DB. |
 | Dependency scanning | CI npm audit for production dependencies; Dependabot weekly updates added. Advisory status changes. |
-| Database migrations | Prisma migration history and deploy command; do not seed an existing environment. Review migrations for data compatibility. |
+| Database migrations | Prisma migrations tested on a fresh PostgreSQL 16 database, then replayed and restored in CI. Do not seed an existing environment; review data compatibility before deploying. |
 | Deployment pipeline | GitHub Actions + Vercel web + Render API + PostgreSQL; follow docs/DEPLOYMENT.md. |
 | Application monitoring | Public liveness /health, provider logs and documented observability plan; database readiness and monitored alerts require validation. |
 | Request logging | Structured request IDs; incoming IDs bounded to safe characters; path only, no query params or raw errors. |
-| Performance testing | Historical Lighthouse report and concurrency suite; no new sustained load or production p95 claim. |
-| Accessibility | Responsive components and historical accessibility report; no new exhaustive audit. |
-| Mobile responsiveness | Responsive sidebar/drawer and mobile cards; re-test checkout estimate and navigation on narrow viewports. |
-| Backup and recovery | Use provider-backed backups where available; documented restore and recovery procedures. No production recovery drill performed. |
+| Performance testing | Historical Lighthouse report, API concurrency suite and automated local Chromium interaction timings; no sustained load or production p95 claim. |
+| Accessibility | Automated axe WCAG A/AA checks of login, sample dashboard and FEFO cart; accessible selectors, field errors, focus and contrast. No complete manual assistive-technology audit. |
+| Mobile responsiveness | Chromium verifies 320, 390, 768 and 1440 CSS pixels. Checkout/cart and navigation layouts wrap on narrow widths without document overflow. |
+| Backup and recovery | Synthetic PostgreSQL backup and restoration verify a fixture plus migration ledger. Use provider-backed backups where available; no production recovery drill performed. |
 | Rollback strategy | Record previous Vercel/Render revision and database migration; roll back application only if schema compatible. See operations docs. |
 | Code review | PR checklist and reviewable diff; independent human review not performed. |
 | Security testing | Tenant isolation, read-only demo restrictions, concurrency, validation and new malformed/oversize API tests; no full pentest. |
