@@ -47,6 +47,9 @@ export function normalizeAxiosError(error: unknown): ApiError {
       if (body && body.success === false && body.error) {
         return new ApiError(response.status, body.error.code, body.error.message, body.error.details);
       }
+      if ([502, 503, 504].includes(response.status)) {
+        return new ApiError(response.status, "INTERNAL_ERROR", "The pharmacy service is temporarily unavailable. If it is waking up, wait a moment and try again.");
+      }
       return new ApiError(response.status, "INTERNAL_ERROR", error.message || "Request failed");
     }
     // No response → network failure / timeout / CORS.

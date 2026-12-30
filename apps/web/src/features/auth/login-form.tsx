@@ -18,7 +18,7 @@ import { useLoginSubmit } from "./hooks";
 
 export function LoginForm() {
   const { onSubmit, submitting } = useLoginSubmit();
-  const { demo } = useAuth();
+  const { demo, status } = useAuth();
   const router = useRouter();
   const [openingDemo, setOpeningDemo] = useState(false);
   async function openDemo() {
@@ -39,6 +39,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      {status === "loading" && (
+        <p role="status" className="rounded-lg border border-outline-variant bg-surface-container p-3 text-body-sm text-on-surface-variant">
+          Connecting to the pharmacy service. Free hosting may take a minute to wake up.
+        </p>
+      )}
       <FormField label="Email" htmlFor="email" error={errors.email?.message} required>
         <Input
           id="email"
@@ -72,14 +77,14 @@ export function LoginForm() {
         </div>
       </FormField>
 
-      <Button type="submit" className="w-full" loading={submitting} disabled={openingDemo}>
+      <Button type="submit" className="w-full" loading={submitting} disabled={openingDemo || status === "loading"}>
         <LogIn className="h-4 w-4" />
         Sign in
       </Button>
 
       {portfolioEnabled ? (
         <div className="space-y-3 border-t border-outline-variant pt-5">
-          <Button type="button" variant="outline" className="w-full" onClick={openDemo} loading={openingDemo} disabled={submitting}>
+          <Button type="button" variant="outline" className="w-full" onClick={openDemo} loading={openingDemo} disabled={submitting || status === "loading"}>
             Explore sample pharmacy →
           </Button>
           <p className="text-center text-body-sm text-on-surface-variant">No credentials or KYC required. Browse synthetic inventory, analytics, invoices and FEFO cart estimates. Demo data is read-only; no real sales or AI calls.</p>

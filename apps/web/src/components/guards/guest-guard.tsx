@@ -18,7 +18,10 @@ export function GuestGuard({ children }: { children: ReactNode }) {
     }
   }, [status, user?.role, router, params]);
 
-  if (status === "loading") return <PageLoader />;
   if (status === "authenticated") return <PageLoader label="Redirecting…" />;
-  return <>{children}</>;
+  return (
+    <fieldset disabled={status === "loading"} className="m-0 min-w-0 border-0 p-0">
+      {children}
+    </fieldset>
+  );
 }

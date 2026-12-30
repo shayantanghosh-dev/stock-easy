@@ -37,7 +37,7 @@ async function requestRefresh(): Promise<string> {
   const response = await axios.post<ApiSuccess<RefreshResponse>>(
     `${clientEnv.apiUrl}/auth/refresh`,
     {},
-    { withCredentials: true, headers: { "Content-Type": "application/json" } },
+    { withCredentials: true, timeout: 60_000, headers: { "Content-Type": "application/json" } },
   );
   const token = response.data.data.accessToken;
   tokenStore.set(token);
