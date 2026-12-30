@@ -21,7 +21,7 @@ Stock Easy demonstrates a multi-tenant pharmacy operations platform addressing b
 
 ### Explore the hosted demo
 
-Choose **Explore sample pharmacy** on the sign-in page. View the synthetic dashboard, medicines, batches, invoices and analytics. In POS, add **Demo bandage** to the cart: the expired batch is excluded and the valid batch (#SAMPLE-4-2, December 2028 expiry) is selected, with a ₹38.00 estimate for one unit at the captured date. No inventory change or real sale occurs. Checkout, administrative writes, KYC and paid AI calls are intentionally disabled for this sample identity.
+The branded sign-in screen renders while the API restores the session; a connection notice appears if the free service is waking. Choose **Explore sample pharmacy** on the sign-in page. View the synthetic dashboard, medicines, batches, invoices and analytics. In POS, add **Demo bandage** to the cart: the expired batch is excluded and the valid batch (#SAMPLE-4-2, December 2028 expiry) is selected, with a ₹38.00 estimate for one unit at the captured date. No inventory change or real sale occurs. Checkout, administrative writes, KYC and paid AI calls are intentionally disabled for this sample identity.
 
 ### Live screens
 
