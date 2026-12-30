@@ -10,7 +10,7 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
     logger.info({
       reqId: req.id,
       method: req.method,
-      url: req.originalUrl,
+      path: req.path,
       status: res.statusCode,
       ms: Math.round(durationMs * 100) / 100,
       shopId: req.auth?.shopId ?? undefined,
