@@ -20,7 +20,7 @@ export function NavLinks({ role, onNavigate }: { role: UserRole | undefined; onN
       {groups.map((group, idx) => (
         <div key={group.label ?? idx} className="space-y-0.5">
           {group.label ? (
-            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-brand-muted/70">
+            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-brand-muted">
               {group.label}
             </p>
           ) : null}

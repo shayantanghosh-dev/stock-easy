@@ -207,3 +207,10 @@ migrations, rollback, and cross-site cookie configuration: **[`docs/DEPLOYMENT.m
 <sub>Built as a full-stack engineering portfolio project. Monetary calculations, FEFO allocation and tenant
 isolation are exercised by an integration test suite running against real PostgreSQL.</sub>
 </div>
+
+
+## Release verification
+
+[Browser verification](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/browser-verification.yml) | [Database verification](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/database-verification.yml) | [Release readiness and limitations](docs/RELEASE_READINESS.md)
+
+Chromium verifies sign-in, sample pharmacy and FEFO cart at 320, 390, 768 and 1440 CSS pixels. Checks cover document overflow, keyboard focus, accessible names, WCAG A/AA contrast, and a 20-second local interaction budget. The POS uses wrapping layouts, named GST/payment selectors and a wrapping checkout control. PostgreSQL 16 CI exercises Prisma migrate deploy, safe replay and restoration of a disposable synthetic database using the matching PostgreSQL container client. No live pharmacy records are involved.

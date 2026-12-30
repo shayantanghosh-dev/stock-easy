@@ -55,7 +55,7 @@ export function CartLine({ item, onQuantityChange, onRemove, onPreview }: Props)
         </Button>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <Button
             variant="secondary"
@@ -123,7 +123,7 @@ function FefoPanel({ batches }: { batches: SellableBatchView[] }) {
   const totalStock = batches.reduce((acc, b) => acc + b.quantityRemaining, 0);
   return (
     <div className="mt-3 rounded-lg border border-outline-variant bg-surface-container-low/40 p-2.5">
-      <div className="mb-1.5 flex items-center justify-between">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
         <span className="inline-flex items-center gap-1.5 font-label-sm text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
           <Layers className="h-3.5 w-3.5" />
           FEFO — sell oldest first
@@ -148,13 +148,13 @@ function FefoRow({ batch }: { batch: SellableBatchView }) {
   return (
     <li
       className={cn(
-        "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 transition-colors",
+        "flex flex-wrap items-center justify-between gap-2 rounded-md px-2 py-1.5 transition-colors",
         batch.recommended
           ? "bg-secondary/10 ring-1 ring-inset ring-secondary/30"
           : "bg-surface-container-lowest",
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span
           className={cn(
             "shrink-0 rounded-full px-1.5 py-0.5 font-label-sm text-[9px] font-bold uppercase tracking-wide",
@@ -165,7 +165,7 @@ function FefoRow({ batch }: { batch: SellableBatchView }) {
         >
           {batch.recommended ? "Sell first" : `FEFO ${batch.fefoRank}`}
         </span>
-        <span className="truncate">
+        <span className="min-w-0 break-words">
           <span className="font-data-mono text-[11px] text-primary">#{batch.batchNumber}</span>
           <span className="ml-1.5 font-label-sm text-[10px] text-on-surface-variant">
             Exp {formatMonthYear(batch.expiryDate)}
@@ -173,7 +173,7 @@ function FefoRow({ batch }: { batch: SellableBatchView }) {
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {critical ? (
           <Badge tone="error" icon={AlertTriangle}>
             {batch.daysToExpiry}d left

@@ -30,7 +30,7 @@ def audit(page, name, width, elapsed):
     # Names, labels, invalid ARIA and other critical WCAG findings are hard gates.
     # Every WCAG finding, including contrast, is retained for review.
     for violation in result["violations"]:
-        if violation["impact"] == "critical" or violation["id"] in {"button-name", "label", "link-name", "aria-valid-attr-value"}:
+        if violation["impact"] == "critical" or violation["id"] in {"button-name", "label", "link-name", "aria-valid-attr-value", "color-contrast", "list", "scrollable-region-focusable"}:
             FAILURES.append(f"{name} {width}px: {violation['id']}")
     if elapsed > 20:
         FAILURES.append(f"{name} {width}px: local interaction exceeded 20s budget")
