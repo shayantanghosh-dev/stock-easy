@@ -204,7 +204,7 @@ migrations, rollback, and cross-site cookie configuration: **[`docs/DEPLOYMENT.m
 
 ### Live end-to-end verification
 
-The [live E2E workflow](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/live-e2e.yml) tests the read-only sample pharmacy, inventory and detail routes, expiry/FEFO estimates, restricted admin routes, subscription previews and logout. The [initial live run](https://github.com/shayantanghosh-dev/stock-easy/actions/runs/52750389377) identified subscription overflow at 320 px; responsive card changes address the regression, with isolated synthetic plan fixtures for browser CI. No purchase, KYC submission, real patient data or persistent sale is performed.
+The [live E2E workflow](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/live-e2e.yml) tests the read-only sample pharmacy, inventory and detail routes, expiry/FEFO estimates, restricted admin routes, subscription previews and logout. The [post-deployment live rerun](https://github.com/shayantanghosh-dev/stock-easy/actions/runs/52795026949/attempts/2) passed all 100 checks with zero failures or uncaught browser exceptions. The initial 320 px subscription page overflow (372 px document width) was fixed: the rerun measures 320 px with no overflow. Synthetic plan fixtures reproduce the regression in isolated browser CI. No purchase, KYC submission, real patient data or persistent sale is performed.
 
 ---
 
