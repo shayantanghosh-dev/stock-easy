@@ -1,0 +1,46 @@
+name: Database verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  migrate-and-restore:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-password
+          POSTGRES_DB: stock_ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:fixture-password@localhost:5432/stock_ci
+      DIRECT_URL: postgresql://postgres:fixture-password@localhost:5432/stock_ci
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: fixture-password
+      PGDATABASE: stock_ci
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:migrate
+      - run: npx prisma migrate status
+      - name: Backup and restore disposable schema and migration history
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE TABLE recovery_fixture (id int primary key, note text); INSERT INTO recovery_fixture VALUES (1,'synthetic recovery proof');"
+          docker exec "$POSTGRES_CONTAINER" pg_dump -U postgres -d stock_ci --format=custom > /tmp/stock-ci.dump
+          createdb stock_ci_restore
+          docker exec -i "$POSTGRES_CONTAINER" pg_restore -U postgres --exit-on-error --no-owner --dbname=stock_ci_restore < /tmp/stock-ci.dump
+          test "$(psql -d stock_ci_restore -Atc 'SELECT note FROM recovery_fixture WHERE id=1')" = 'synthetic recovery proof'
+          test "$(psql -d stock_ci_restore -Atc 'SELECT COUNT(*) FROM _prisma_migrations')" = "$(psql -Atc 'SELECT COUNT(*) FROM _prisma_migrations')"

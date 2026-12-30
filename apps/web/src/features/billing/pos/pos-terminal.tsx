@@ -111,9 +111,9 @@ export function PosTerminal() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       {/* Left: search + cart */}
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
           <PosSearch onAdd={add} />
         </div>
@@ -154,7 +154,7 @@ export function PosTerminal() {
       </div>
 
       {/* Right: summary */}
-      <div className="lg:sticky lg:top-20 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">
         <div className="space-y-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
           <h2 className="font-display text-body-lg font-bold text-on-surface">Order summary</h2>
 
@@ -167,7 +167,7 @@ export function PosTerminal() {
             </div>
           ) : null}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="custName">Customer</Label>
               <Input id="custName" disabled={demo} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Optional" />
@@ -178,7 +178,7 @@ export function PosTerminal() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="discount">Discount</Label>
               <Input
@@ -191,9 +191,9 @@ export function PosTerminal() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>GST rate</Label>
+              <Label htmlFor="gstRate">GST rate</Label>
               <Select value={gstRate} onValueChange={setGstRate}>
-                <SelectTrigger>
+                <SelectTrigger id="gstRate" aria-label="GST rate">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -208,9 +208,9 @@ export function PosTerminal() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Payment method</Label>
+            <Label htmlFor="paymentMethod">Payment method</Label>
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-              <SelectTrigger>
+              <SelectTrigger id="paymentMethod" aria-label="Payment method">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -233,7 +233,7 @@ export function PosTerminal() {
             </div>
           </div>
 
-          <Button className="w-full" size="lg" onClick={completeSale} loading={createSale.isPending} disabled={!canCheckout}>
+          <Button className="w-full h-auto min-h-11 whitespace-normal px-3 py-2 text-center" size="lg" onClick={completeSale} loading={createSale.isPending} disabled={!canCheckout}>
             <Receipt className="h-4 w-4" />
             {demo ? "Read-only demo — checkout disabled" : "Complete sale"}
           </Button>

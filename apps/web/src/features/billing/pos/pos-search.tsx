@@ -23,6 +23,7 @@ export function PosSearch({ onAdd }: { onAdd: (medicine: Medicine) => void }) {
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search medicines to add"
           placeholder="Search medicines to add…"
           className="pl-10"
         />

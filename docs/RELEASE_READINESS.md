@@ -32,3 +32,13 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 3. Deploy the reviewed revision; smoke test anonymous access, sign-in, ownership boundaries, invalid inputs and mobile navigation with synthetic data only. Never stress-test a free public deployment.
 4. Check provider logs, error frequency and response latency. On regression, restore the previous compatible deployment, verify health and test the critical journey again. Data/schema rollback must be separately planned and validated.
 5. Track outstanding controls as release blockers for real production use; do not claim independent review, zero vulnerabilities, availability SLOs or tested disaster recovery without evidence.
+
+
+## Browser and migration regression checks
+
+Chromium verifies sign-in, sample pharmacy and FEFO cart at 320, 390, 768 and 1440 CSS pixels. Checks cover document overflow, keyboard focus, accessible names, WCAG A/AA contrast, and a 20-second local interaction budget. The POS uses wrapping layouts, named GST/payment selectors and a wrapping checkout control. PostgreSQL 16 CI exercises Prisma migrate deploy, safe replay and restoration of a disposable synthetic database using the matching PostgreSQL container client. No live pharmacy records are involved.
+
+- [Browser verification](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/browser-verification.yml)
+- [Database verification](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/database-verification.yml)
+
+These are regression checks, not a full accessibility certification, a production capacity test, or a guarantee of recovery of live data.

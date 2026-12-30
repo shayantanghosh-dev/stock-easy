@@ -1,0 +1,59 @@
+name: Browser verification
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  responsive-accessible-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-password
+          POSTGRES_DB: stock_ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      QA_BASE: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_PORTFOLIO_DEMO: 'true'
+      PORTFOLIO_DEMO_ENABLED: 'true'
+      DATABASE_URL: postgresql://postgres:fixture-password@localhost:5432/stock_ci
+      DIRECT_URL: postgresql://postgres:fixture-password@localhost:5432/stock_ci
+      JWT_ACCESS_SECRET: test-access-secret-for-qa-only
+      JWT_REFRESH_SECRET: test-refresh-secret-for-qa-only
+      CORS_ORIGIN: http://localhost:3000
+      BCRYPT_ROUNDS: '8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix /tmp/portfolio-qa --no-save --ignore-scripts axe-core@4.12.0
+      - run: npm ci && npm run prisma:generate && npm run db:migrate && npm run build
+        working-directory: apps/api
+      - run: npm ci && npm run build
+        working-directory: apps/web
+      - name: Start isolated API and frontend
+        run: |
+          (cd apps/api && NODE_ENV=test npm start) >/tmp/portfolio-api.log 2>&1 &
+          (cd apps/web && npm start) >/tmp/portfolio-ui.log 2>&1 &
+          for i in {1..90}; do curl -fsS http://localhost:4000/health >/dev/null && curl -fsS http://localhost:3000/login >/dev/null && exit 0; sleep 1; done
+          cat /tmp/portfolio-api.log /tmp/portfolio-ui.log
+          exit 1
+      - name: Test four viewport sizes and audit WCAG rules
+        run: python scripts/browser-verification.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-verification
+          path: |
+            browser-verification.json
+            /tmp/portfolio-ui.log
+            /tmp/portfolio-api.log

@@ -52,7 +52,7 @@ const config: Config = {
         "surface-tint": "#1d4ed8",
         "inverse-primary": "#93c5fd",
         // --- secondary (emerald — success / positive) ---
-        secondary: "#059669",
+        secondary: "#047857",
         "on-secondary": "#ffffff",
         "secondary-container": "#d1fae5",
         "on-secondary-container": "#065f46",
@@ -75,7 +75,7 @@ const config: Config = {
         "error-container": "#fee2e2",
         "on-error-container": "#991b1b",
         // --- warning (amber) ---
-        warning: "#d97706",
+        warning: "#92400e",
         "warning-container": "#fef3c7",
         "on-warning-container": "#92400e",
         // --- inverse (dark surfaces — tooltips, overlays) ---
