@@ -114,16 +114,20 @@ def run(page):
     heading(page,"Cart (1)")
     expect(page.get_by_text("FEFO",exact=False).first).to_be_visible(timeout=120000)
     button(page,"Increase quantity").click()
-    expect(page.get_by_label("Quantity")).to_have_value("2")
+    expect(page.get_by_label("Quantity",exact=True)).to_have_value("2")
     expect(page.get_by_role("button",name=re.compile("checkout disabled"))).to_be_disabled()
     record("FEFO cart quantity and read-only checkout","PASS")
     layout(page,"POS cart")
     for route in ("/admin","/admin/approvals","/admin/analytics","/admin/plans","/admin/tenants"):
         def deny():
             go(page,route)
-            page.wait_for_timeout(650)
-            assert "/admin" not in page.url or page.get_by_text(re.compile("not authorized|access denied|forbidden|permission|not have access|restricted"),exact=False).count()>0, "Guest appears to have reached admin route"
+            expect(page.get_by_role("heading",name="Access restricted")).to_be_visible(timeout=30000)
+            layout(page,"Restricted "+route)
         step("Guest denied "+route,deny)
+    page.get_by_role("button",name=re.compile("Portfolio Guest")).click()
+    page.get_by_role("menuitem",name="Log out").click()
+    page.wait_for_url("**/login*",timeout=120000)
+    record("Sample pharmacy logout","PASS")
     # Fresh context, no actual account or KYC submission.
     fresh=page.context.browser.new_context()
     try:
