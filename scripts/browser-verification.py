@@ -92,6 +92,11 @@ def run(page, width):
         page.get_by_role("button", name="Cetirizine", exact=False).click()
         page.get_by_role("heading", name="Cart (1)").wait_for()
         audit(page, "cart", width, perf_counter() - start)
+        start = perf_counter()
+        page.goto(BASE + "/subscription", wait_until="domcontentloaded")
+        page.get_by_role("heading", name="Available plans").wait_for()
+        page.get_by_role("button", name="Demo — no purchase").first.wait_for()
+        audit(page, "subscription plans", width, perf_counter() - start)
 
 
 def main():

@@ -38,6 +38,15 @@ jobs:
       - run: npm install --prefix /tmp/portfolio-qa --no-save --ignore-scripts axe-core@4.12.0
       - run: npm ci && npm run prisma:generate && npm run db:migrate && npm run build
         working-directory: apps/api
+      - name: Seed synthetic plans in isolated CI database
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO subscription_plans (name, price, max_users, max_medicines, features, updated_at)
+          VALUES ('Trial', 0, 2, 50, '{"aiAssistant":false}', now()),
+                 ('Basic', 499, 5, 500, '{"aiAssistant":true,"emailSupport":true}', now()),
+                 ('Pro', 1499, NULL, NULL, '{"aiAssistant":true,"prioritySupport":true,"dataExports":true}', now())
+          ON CONFLICT (name) DO NOTHING;
+          SQL
       - run: npm ci && npm run build
         working-directory: apps/web
       - name: Start isolated API and frontend

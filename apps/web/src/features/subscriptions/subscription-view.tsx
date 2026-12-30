@@ -95,7 +95,7 @@ export function SubscriptionView() {
         </div>
 
         {plans.isLoading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-80 w-full rounded-xl" />
             ))}
@@ -105,7 +105,7 @@ export function SubscriptionView() {
         ) : !plans.data || plans.data.length === 0 ? (
           <EmptyState icon={CreditCard} title="No plans available" description="Plans will appear here once published." />
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {plans.data.map((plan, idx) => (
               <PlanCard
                 key={plan.id}
