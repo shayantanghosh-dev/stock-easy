@@ -201,6 +201,11 @@ migrations, rollback, and cross-site cookie configuration: **[`docs/DEPLOYMENT.m
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Security / performance / accessibility hardening report |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Original design spec & roadmap |
 
+
+### Live end-to-end verification
+
+The [live E2E workflow](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/live-e2e.yml) tests the read-only sample pharmacy, inventory and detail routes, expiry/FEFO estimates, restricted admin routes, subscription previews and logout. The [initial live run](https://github.com/shayantanghosh-dev/stock-easy/actions/runs/52750389377) identified subscription overflow at 320 px; responsive card changes address the regression, with isolated synthetic plan fixtures for browser CI. No purchase, KYC submission, real patient data or persistent sale is performed.
+
 ---
 
 <div align="center">

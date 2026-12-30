@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     env:
       QA_LIVE_BASE: https://stock-easy-gamma.vercel.app
-      QA_SIGNUP: ${{ github.event_name == 'push' && '1' || (inputs.signup && '1' || '0') }}
+      QA_SIGNUP: ${{ inputs.signup && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
