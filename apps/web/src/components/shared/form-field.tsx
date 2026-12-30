@@ -27,7 +27,7 @@ export function FormField({ label, htmlFor, error, hint, required, className, ch
       ) : null}
       {children}
       {error ? (
-        <p className="font-label-sm text-label-sm font-medium text-error">{error}</p>
+        <p id={htmlFor ? `${htmlFor}-error` : undefined} role="alert" className="font-label-sm text-label-sm font-medium text-error">{error}</p>
       ) : hint ? (
         <p className="font-label-sm text-label-sm text-on-surface-variant">{hint}</p>
       ) : null}
