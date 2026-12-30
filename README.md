@@ -17,7 +17,7 @@
 
 Stock Easy demonstrates a multi-tenant pharmacy operations platform addressing batch expiry, inconsistent stock counts and billing reconciliation. Instead of treating inventory as a single number, it models batches and their expiry dates, reconciles movements with invoices and computes financial totals on the server.
 
-**[Try the sample pharmacy](https://stock-easy-gamma.vercel.app/)** · [Screenshots](#live-screens) · [Architecture](#architecture-at-a-glance) · [Local setup](#quickstart-local) · [Testing](#quality-and-ci) · [Deployment](#deployment) · [Documentation](#documentation)
+**[Open the live demo](https://stock-easy-gamma.vercel.app/)** · [Screenshots](#live-screens) · [Architecture](#architecture-at-a-glance) · [Local setup](#quickstart-local) · [Testing](#quality-and-ci) · [Deployment](#deployment) · [Documentation](#documentation) · [Release readiness](docs/RELEASE_READINESS.md)
 
 ### Explore the hosted demo
 
@@ -32,7 +32,6 @@ The branded sign-in screen renders while the API restores the session; a connect
 Screenshots captured from the live read-only sample pharmacy on 29 December 2026. Amounts, products and stock are synthetic; this does not demonstrate a completed live sale.
 
 ## Highlights
-
 
 | Capability | Engineering detail |
 |---|---|
@@ -123,19 +122,24 @@ stock-easy/
 
 ## Quickstart (local)
 
-**Prerequisites:** Node ≥ 20, PostgreSQL ≥ 14 (16+ recommended), npm.
+**Prerequisites:** Node.js 20 or newer (CI uses 20), PostgreSQL 14+ (16+ recommended), npm.
+
+> Use a fresh disposable database only. The demo seed routine clears and regenerates tenant data while preserving the existing central administrator and plans. Never seed a production database or one containing valuable data.
 
 ```bash
+git clone https://github.com/shayantanghosh-dev/stock-easy.git
+cd stock-easy
 # 1) API
 cd apps/api
-cp .env.example .env                 # then edit DATABASE_URL / secrets (see docs/ENVIRONMENT.md)
+cp .env.example .env                 # configure DATABASE_URL, DIRECT_URL and unique JWT secrets
+# Set a unique SEED_PASSWORD before running the demo seed.
 npm ci
 npm run prisma:generate
 npm run db:migrate                   # apply migrations  (prisma migrate deploy)
 npm run db:seed                      # rich demo dataset (8 shops, 304 meds, 550 batches, 930 bills)
 npm run dev                          # → http://localhost:4000  (GET /health → 200)
 
-# 2) Web (second terminal)
+# 2) Web (second terminal, from repository root)
 cd apps/web
 cp .env.example .env.local           # NEXT_PUBLIC_API_URL defaults to http://localhost:4000/api/v1
 npm ci
@@ -143,7 +147,7 @@ npm run dev                          # → http://localhost:3000
 ```
 
 ### Hosted recruiter demo
-Open [Stock Easy](https://stock-easy-gamma.vercel.app/) and choose **Explore sample pharmacy**. This read-only, synthetic tenant lets visitors inspect inventory, batch expiries, analytics, invoices and FEFO cart estimates without registration or KYC. The API denies persistent mutations and cost-bearing AI requests for the sample identity. Free hosting can cold-start. Use local deployment for full checkout, KYC and admin workflows; never enter real patient or pharmacy documents in the hosted demo.
+Open [Stock Easy](https://stock-easy-gamma.vercel.app/) and choose **Explore sample pharmacy**. This read-only, synthetic tenant lets visitors inspect inventory, batch expiries, analytics, invoices and FEFO cart estimates without registration or KYC. The API denies persistent mutations and cost-bearing AI requests for the sample identity. Free hosting can cold-start. Runtime rate limits apply before JSON parsing; malformed and oversized bodies produce 400 and 413 without reflecting the submitted content. Logs omit query strings and raw error messages. Use local deployment for full checkout, KYC and admin workflows; never enter real patient or pharmacy documents in the hosted demo.
 
 ### Local test accounts
 
@@ -167,7 +171,7 @@ Every PR + push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci
 - **API** — typecheck · build · prod-dependency audit
 - **API tests** — Vitest integration suite on a real PostgreSQL 16 (Testcontainers), with coverage
 
-Historical local verification reports successful typecheck/build and integration tests; dependency advisory results change over time. Rerun CI and review advisories before release. Hardening details: **[`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md)**.
+CI publishes current verification status. API coverage includes malformed/oversized JSON handling, request ID propagation, read-only demo access and tenant isolation. Dependency advisories change over time. [CI runs](https://github.com/shayantanghosh-dev/stock-easy/actions/workflows/ci.yml) · See the [20-control release readiness checklist](docs/RELEASE_READINESS.md) for security, testing, observability, operational limits and recovery procedures. Rerun CI and review advisories before release. Hardening details: **[`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md)**.
 
 ---
 
@@ -200,6 +204,6 @@ migrations, rollback, and cross-site cookie configuration: **[`docs/DEPLOYMENT.m
 ---
 
 <div align="center">
-<sub>Built as a full-stack engineering portfolio project. All money handling, FEFO allocation, and tenant
-isolation are covered by an integration test suite running against real PostgreSQL.</sub>
+<sub>Built as a full-stack engineering portfolio project. Monetary calculations, FEFO allocation and tenant
+isolation are exercised by an integration test suite running against real PostgreSQL.</sub>
 </div>

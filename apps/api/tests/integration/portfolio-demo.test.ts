@@ -26,6 +26,23 @@ describe('Hosted portfolio demo', () => {
     method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},
     ...(body===undefined?{}:{body:JSON.stringify(body)})
   });
+  it('rejects malformed and oversized JSON without echoing request data', async () => {
+    const malformed = await fetch(base + '/auth/demo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Request-ID': 'audit-request-1' },
+      body: '{"password":"synthetic-secret-marker"',
+    });
+    expect(malformed.status).toBe(400);
+    expect(malformed.headers.get('x-request-id')).toBe('audit-request-1');
+    const text = await malformed.text();
+    expect(JSON.parse(text).error.code).toBe('INVALID_JSON');
+    expect(text).not.toContain('synthetic-secret-marker');
+    const oversized = await fetch(base + '/auth/demo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: 'x'.repeat(1024 * 1024 + 1) }),
+    });
+    expect(oversized.status).toBe(413);
+    expect((await oversized.json() as any).error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
   it('provisions only a dedicated synthetic tenant and repeats login without reseeding',async()=>{
     const login=await request('/auth/demo','POST',{});
     expect(login.status).toBe(200);

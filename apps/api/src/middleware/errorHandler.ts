@@ -32,6 +32,11 @@ function mapPrismaKnownError(err: Prisma.PrismaClientKnownRequestError): Normali
 }
 
 function normalize(err: unknown): NormalizedError {
+  // Express/body-parser may attach rejected body contents to the error. Never echo them.
+  if (typeof err === "object" && err !== null && "type" in err) {
+    if (err.type === "entity.parse.failed") return { status: 400, code: "INVALID_JSON", message: "Malformed JSON request" };
+    if (err.type === "entity.too.large") return { status: 413, code: "PAYLOAD_TOO_LARGE", message: "Request body is too large" };
+  }
   if (err instanceof AppError) {
     return { status: err.statusCode, code: err.code, message: err.message, details: err.details };
   }
@@ -55,14 +60,14 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   const logPayload = {
     reqId: req.id,
     method: req.method,
-    url: req.originalUrl,
+    path: req.path,
     status: normalized.status,
     code: normalized.code,
-    err: err instanceof Error ? err.message : String(err),
+    errorType: err instanceof Error ? err.name : "UnknownError",
   };
 
   if (normalized.status >= 500) {
-    logger.error({ ...logPayload, stack: err instanceof Error ? err.stack : undefined });
+    logger.error(logPayload);
   } else {
     logger.warn(logPayload);
   }

@@ -44,6 +44,8 @@ export function createApp() {
       credentials: true,
     }),
   );
+  // Limit API requests before reading and parsing potentially large bodies.
+  app.use(API_PREFIX, generalLimiter);
   // Global JSON parser with a tight 1mb limit. The document-upload route carries
   // a larger base64 payload and mounts its OWN higher-limit parser, so we let
   // that single path bypass this one (a global parser would otherwise consume
@@ -77,7 +79,7 @@ export function createApp() {
   api.use('/ai', aiRoutes);
   api.use('/subscriptions', subscriptionRoutes);
 
-  app.use(API_PREFIX, generalLimiter, api);
+  app.use(API_PREFIX, api);
 
   // 404 then the terminal error handler — order matters.
   app.use(notFound);

@@ -8,6 +8,7 @@ export const generalLimiter = rateLimit({
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  message: { success: false, error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } },
 });
 
 /** Tighter limiter for credential endpoints (login / register / refresh). */
